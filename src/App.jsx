@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
-import AccueilPage   from './pages/AccueilPage'
-import QuizEngine    from './pages/QuizEngine'
+import AccueilPage from './pages/AccueilPage'
+import QuizEngine from './pages/QuizEngine'
 import ResultatsPage from './pages/ResultatsPage'
 
 function App() {
@@ -9,7 +9,6 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<AccueilPage />} />
-
         <Route
           path="/quiz"
           element={
@@ -18,7 +17,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/resultats"
           element={
@@ -27,7 +25,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="*"
           element={

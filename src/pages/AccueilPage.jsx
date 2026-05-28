@@ -19,6 +19,7 @@ function AccueilPage() {
     e.preventDefault()
 
     const pseudo = inputPseudo.trim()
+
     if (!pseudo) {
       setErreur('Veuillez saisir un pseudonyme pour continuer.')
       return
@@ -44,7 +45,7 @@ function AccueilPage() {
         </div>
 
         <div className="categories-grid">
-          {CATEGORIES.map((cat) => (
+          {CATEGORIES.map(cat => (
             <div key={cat.label} className="categorie-chip">
               <span className="cat-icon">{cat.icon}</span>
               <div>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useFetch } from '../hooks/useFetch'
 import { useUser } from '../context/UserContext'
 
-const initialState = {
+const etatInitial = {
   status: 'idle',
   currentIndex: 0,
   score: 0,
@@ -14,7 +14,11 @@ const initialState = {
 function quizReducer(state, action) {
   switch (action.type) {
     case 'START_QUIZ':
-      return { ...initialState, status: 'playing', timeLeft: 60 }
+      return {
+        ...etatInitial,
+        status: 'playing',
+        timeLeft: 60,
+      }
 
     case 'ANSWER_QUESTION': {
       const { questionId, selectedAnswer, bonne_reponse, totalQuestions } = action.payload
@@ -50,16 +54,18 @@ function quizReducer(state, action) {
 
 function QuizEngine() {
   const { data: questions, loading, error } = useFetch('/questions.json')
-  const [state, dispatch] = useReducer(quizReducer, initialState)
+  const [state, dispatch] = useReducer(quizReducer, etatInitial)
   const timerRef = useRef(null)
   const { pseudo, setMeilleurScore } = useUser()
   const navigate = useNavigate()
 
   useEffect(() => {
     if (state.status !== 'playing') return
+
     timerRef.current = setInterval(() => {
       dispatch({ type: 'TICK' })
     }, 1000)
+
     return () => {
       clearInterval(timerRef.current)
       timerRef.current = null
@@ -68,7 +74,9 @@ function QuizEngine() {
 
   useEffect(() => {
     if (state.status !== 'finished') return
-    setMeilleurScore((prev) => Math.max(prev, state.score))
+
+    setMeilleurScore(prev => Math.max(prev, state.score))
+
     navigate('/resultats', {
       replace: true,
       state: {
@@ -78,7 +86,7 @@ function QuizEngine() {
         pseudo,
       },
     })
-  }, [state.status])
+  }, [state.status]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAnswer = (selectedAnswer) => {
     const currentQuestion = questions[state.currentIndex]
@@ -134,7 +142,10 @@ function QuizEngine() {
               <span>4 catégories</span>
             </div>
           </div>
-          <button className="btn-primary btn-large" onClick={() => dispatch({ type: 'START_QUIZ' })}>
+          <button
+            className="btn-primary btn-large"
+            onClick={() => dispatch({ type: 'START_QUIZ' })}
+          >
             Lancer le Quiz ⚡
           </button>
         </div>
@@ -152,14 +163,17 @@ function QuizEngine() {
 
   return (
     <div className="quiz-page">
-      <div className="progress-bar-container" role="progressbar" aria-valuenow={state.currentIndex + 1} aria-valuemax={questions.length}>
+      <div className="progress-bar-container" role="progressbar"
+           aria-valuenow={state.currentIndex + 1} aria-valuemax={questions.length}>
         <div className="progress-bar-fill" style={{ width: `${progressPercent}%` }}></div>
       </div>
 
       <header className="quiz-header">
         <div className={timerClass}>
           <span className="timer-icon">⏱</span>
-          <span className="timer-value">{String(state.timeLeft).padStart(2, '0')}s</span>
+          <span className="timer-value">
+            {String(state.timeLeft).padStart(2, '0')}s
+          </span>
         </div>
 
         <div className="question-counter">
@@ -177,7 +191,11 @@ function QuizEngine() {
           <h2 className="question-text">{currentQuestion.libelle}</h2>
           <div className="options-grid">
             {currentQuestion.options.map((option, index) => (
-              <button key={option} className="option-btn" onClick={() => handleAnswer(option)}>
+              <button
+                key={option}
+                className="option-btn"
+                onClick={() => handleAnswer(option)}
+              >
                 <span className="option-label">{LABELS[index]}</span>
                 <span className="option-text">{option}</span>
               </button>

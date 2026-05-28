@@ -1,10 +1,10 @@
 # PolyQuiz – Plateforme Interactive
 
-> Travaux Pratiques N°2 
+> Travaux Pratiques N°2 — 
 
-NOMS : TCHINKOU FOUDZE
+NOMS : TCHINKOU FOUDZE 
 PRENOMS : RICK OTNIEL
-FILIERE : ic3 DSC
+FILIERE : DSC IC3
 MATRICULE : 25ENSPM0506
 
 ## Présentation

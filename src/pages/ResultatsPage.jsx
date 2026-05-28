@@ -16,8 +16,11 @@ function ResultatsPage() {
   const [darkMode, setDarkMode] = useState(false)
 
   const ratio = useMemo(() => {
+    console.log('🧮 Calcul du ratio (useMemo) — exécuté une seule fois.')
+
     if (!answers || answers.length === 0) return 0
-    const correctes = answers.filter((a) => a.isCorrect).length
+
+    const correctes = answers.filter(a => a.isCorrect).length
     return parseFloat(((correctes / answers.length) * 100).toFixed(1))
   }, [answers])
 
@@ -48,12 +51,12 @@ function ResultatsPage() {
         <div className="theme-toggle-row">
           <button
             className="btn-theme"
-            onClick={() => setDarkMode((prev) => !prev)}
-            title="Changer le thème"
+            onClick={() => setDarkMode(prev => !prev)}
+            title="Changer le thème — observe la console : useMemo ne recalcule pas le ratio"
           >
             {darkMode ? '☀️ Mode clair' : '🌙 Mode sombre'}
           </button>
-          <span className="theme-hint">Ratio mémoïsé avec useMemo</span>
+          <span className="theme-hint">→ Le ratio ci-dessous est mémoïsé (useMemo)</span>
         </div>
 
         <div className={`score-card ${scoreClass}`}>

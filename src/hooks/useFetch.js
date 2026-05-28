@@ -8,13 +8,10 @@ export function useFetch(url) {
   useEffect(() => {
     if (!url) {
       setLoading(false)
-      setData(null)
-      setError(null)
       return
     }
 
     const abortController = new AbortController()
-
     setLoading(true)
     setData(null)
     setError(null)

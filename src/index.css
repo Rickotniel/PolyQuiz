@@ -1,6 +1,8 @@
-/* Styles globaux */
+/* ══════════════════════════════════════════════════════════════════
+   PolyQuiz — Feuille de styles globale
+   ══════════════════════════════════════════════════════════════════ */
 
-/* Reset et variables CSS */
+/* ── Reset et variables CSS ── */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -50,7 +52,9 @@ a { color: inherit; text-decoration: none; }
 button { cursor: pointer; font-family: inherit; }
 ul { list-style: none; }
 
-/* Boutons globaux */
+/* ══════════════════════════════════════════════════════════════════
+   Boutons globaux
+   ══════════════════════════════════════════════════════════════════ */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -241,7 +245,9 @@ ul { list-style: none; }
   border-top: 1px solid var(--border);
 }
 
-/* Page Quiz Engine */
+/* ══════════════════════════════════════════════════════════════════
+   PAGE QUIZ ENGINE
+   ══════════════════════════════════════════════════════════════════ */
 .quiz-center {
   min-height: 100vh;
   display: flex;
@@ -442,7 +448,9 @@ ul { list-style: none; }
 }
 .option-text { flex: 1; line-height: 1.3; }
 
-/* Page Résultats */
+/* ══════════════════════════════════════════════════════════════════
+   PAGE RÉSULTATS
+   ══════════════════════════════════════════════════════════════════ */
 .resultats-page {
   min-height: 100vh;
   background: var(--bg);
@@ -644,7 +652,9 @@ ul { list-style: none; }
   justify-content: flex-end;
 }
 
-/* 404 */
+/* ══════════════════════════════════════════════════════════════════
+   404
+   ══════════════════════════════════════════════════════════════════ */
 .not-found {
   min-height: 100vh;
   display: flex;
