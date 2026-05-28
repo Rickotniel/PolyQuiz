@@ -101,7 +101,7 @@ function QuizEngine() {
     })
   }
 
-  if (loading) {
+  if (loading || !questions) {
     return (
       <div className="quiz-center">
         <div className="spinner" aria-label="Chargement des questions"></div>
