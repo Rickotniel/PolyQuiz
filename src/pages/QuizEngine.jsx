@@ -1,15 +1,15 @@
-import { useReducer, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useFetch } from '../hooks/useFetch'
-import { useUser } from '../context/UserContext'
+import { useReducer, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useFetch } from '../hooks/useFetch';
+import { useUser } from '../context/UserContext';
 
 const etatInitial = {
-  status: 'idle',
+  status: 'idle',       // 'idle', 'playing', 'finished'
   currentIndex: 0,
   score: 0,
   answers: [],
   timeLeft: 60,
-}
+};
 
 function quizReducer(state, action) {
   switch (action.type) {
@@ -18,14 +18,14 @@ function quizReducer(state, action) {
         ...etatInitial,
         status: 'playing',
         timeLeft: 60,
-      }
+      };
 
     case 'ANSWER_QUESTION': {
-      const { questionId, selectedAnswer, bonne_reponse, totalQuestions } = action.payload
-      const isCorrect = selectedAnswer === bonne_reponse
-      const newAnswers = [...state.answers, { questionId, selectedAnswer, isCorrect }]
-      const newScore = state.score + (isCorrect ? 1 : 0)
-      const isLastQuestion = state.currentIndex >= totalQuestions - 1
+      const { questionId, selectedAnswer, bonne_reponse, totalQuestions } = action.payload;
+      const isCorrect = selectedAnswer === bonne_reponse;
+      const newAnswers = [...state.answers, { questionId, selectedAnswer, isCorrect }];
+      const newScore = state.score + (isCorrect ? 1 : 0);
+      const isLastQuestion = state.currentIndex >= totalQuestions - 1;
 
       return {
         ...state,
@@ -33,63 +33,103 @@ function quizReducer(state, action) {
         answers: newAnswers,
         status: isLastQuestion ? 'finished' : 'playing',
         currentIndex: isLastQuestion ? state.currentIndex : state.currentIndex + 1,
-      }
+      };
     }
 
     case 'TICK': {
-      const newTime = state.timeLeft - 1
+      const newTime = state.timeLeft - 1;
       if (newTime <= 0) {
-        return { ...state, timeLeft: 0, status: 'finished' }
+        return { ...state, timeLeft: 0, status: 'finished' };
       }
-      return { ...state, timeLeft: newTime }
+      return { ...state, timeLeft: newTime };
     }
 
     case 'FINISH_QUIZ':
-      return { ...state, status: 'finished', timeLeft: 0 }
+      return { ...state, status: 'finished', timeLeft: 0 };
 
     default:
-      return state
+      return state;
   }
 }
 
 function QuizEngine() {
-  const { data: questions, loading, error } = useFetch('/questions.json')
-  const [state, dispatch] = useReducer(quizReducer, etatInitial)
-  const timerRef = useRef(null)
-  const { pseudo, setMeilleurScore } = useUser()
-  const navigate = useNavigate()
+  // Récupération des questions depuis l'API (et non plus du fichier static)
+  const { data: questions, loading, error } = useFetch('/api/questions');
+  const [state, dispatch] = useReducer(quizReducer, etatInitial);
+  const timerRef = useRef(null);
+  const { pseudo, setMeilleurScore } = useUser();
+  const navigate = useNavigate();
+  const scoreSubmittedRef = useRef(false); // éviter double envoi
 
+  // Fonction d'envoi du score au backend
+  const submitScore = async (finalScore) => {
+    if (scoreSubmittedRef.current) return;
+    scoreSubmittedRef.current = true;
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/users/score', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ score: finalScore }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setMeilleurScore(prev => Math.max(prev, data.bestScore));
+      } else if (response.status === 401) {
+        // Token invalide -> déconnexion
+        localStorage.removeItem('token');
+        navigate('/');
+      } else {
+        console.error('Erreur envoi score');
+      }
+    } catch (err) {
+      console.error('Erreur réseau lors de l’envoi du score', err);
+    }
+  };
+
+  // Gestion du timer
   useEffect(() => {
-    if (state.status !== 'playing') return
+    if (state.status !== 'playing') return;
 
     timerRef.current = setInterval(() => {
-      dispatch({ type: 'TICK' })
-    }, 1000)
+      dispatch({ type: 'TICK' });
+    }, 1000);
 
     return () => {
-      clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-  }, [state.status])
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    };
+  }, [state.status]);
 
+  // Quand le quiz se termine (timeout ou dernière question répondue)
   useEffect(() => {
-    if (state.status !== 'finished') return
+    if (state.status !== 'finished') return;
 
-    setMeilleurScore(prev => Math.max(prev, state.score))
+    const finish = async () => {
+      await submitScore(state.score);
+      navigate('/resultats', {
+        replace: true,
+        state: {
+          score: state.score,
+          total: questions?.length ?? 0,
+          answers: state.answers,
+          pseudo,
+        },
+      });
+    };
 
-    navigate('/resultats', {
-      replace: true,
-      state: {
-        score: state.score,
-        total: questions?.length ?? 0,
-        answers: state.answers,
-        pseudo,
-      },
-    })
-  }, [state.status]) // eslint-disable-line react-hooks/exhaustive-deps
+    finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.status]); // Ne dépend que de state.status pour éviter appels multiples
 
   const handleAnswer = (selectedAnswer) => {
-    const currentQuestion = questions[state.currentIndex]
+    if (state.status !== 'playing') return;
+    const currentQuestion = questions[state.currentIndex];
     dispatch({
       type: 'ANSWER_QUESTION',
       payload: {
@@ -98,16 +138,17 @@ function QuizEngine() {
         bonne_reponse: currentQuestion.bonne_reponse,
         totalQuestions: questions.length,
       },
-    })
-  }
+    });
+  };
 
+  // Chargement des questions
   if (loading || !questions) {
     return (
       <div className="quiz-center">
         <div className="spinner" aria-label="Chargement des questions"></div>
         <p>Chargement des questions...</p>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -120,9 +161,10 @@ function QuizEngine() {
           Réessayer
         </button>
       </div>
-    )
+    );
   }
 
+  // Écran d'accueil du quiz
   if (state.status === 'idle') {
     return (
       <div className="quiz-center">
@@ -150,16 +192,17 @@ function QuizEngine() {
           </button>
         </div>
       </div>
-    )
+    );
   }
 
-  const currentQuestion = questions[state.currentIndex]
-  const progressPercent = (state.currentIndex / questions.length) * 100
+  // Quiz en cours
+  const currentQuestion = questions[state.currentIndex];
+  const progressPercent = (state.currentIndex / questions.length) * 100;
   const timerClass =
     state.timeLeft <= 5 ? 'timer timer-danger' :
     state.timeLeft <= 15 ? 'timer timer-warning' :
-    'timer'
-  const LABELS = ['A', 'B', 'C', 'D']
+    'timer';
+  const LABELS = ['A', 'B', 'C', 'D'];
 
   return (
     <div className="quiz-page">
@@ -204,7 +247,7 @@ function QuizEngine() {
         </div>
       </main>
     </div>
-  )
+  );
 }
 
-export default QuizEngine
+export default QuizEngine;

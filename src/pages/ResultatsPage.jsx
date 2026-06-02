@@ -1,49 +1,49 @@
-import { useMemo, useState } from 'react'
-import { useLocation, useNavigate, Navigate } from 'react-router-dom'
-import { useUser } from '../context/UserContext'
+import { useMemo, useState } from 'react';
+import { useLocation, useNavigate, Navigate } from 'react-router-dom';
+import { useUser } from '../context/UserContext';
 
 function ResultatsPage() {
-  const location = useLocation()
-  const resultats = location.state
+  const location = useLocation();
+  const resultats = location.state;
+  const { meilleurScore, logout } = useUser();
+  const navigate = useNavigate();
+  const [darkMode, setDarkMode] = useState(false);
 
+  // Redirection si aucun résultat n'est passé (accès direct)
   if (!resultats) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/" replace />;
   }
 
-  const { score, total, answers, pseudo } = resultats
-  const { meilleurScore, setPseudo } = useUser()
-  const navigate = useNavigate()
-  const [darkMode, setDarkMode] = useState(false)
+  const { score, total, answers, pseudo } = resultats;
 
+  // Calcul mémoïsé du ratio (ne se recalcule pas lors du changement de thème)
   const ratio = useMemo(() => {
-    console.log('🧮 Calcul du ratio (useMemo) — exécuté une seule fois.')
-
-    if (!answers || answers.length === 0) return 0
-
-    const correctes = answers.filter(a => a.isCorrect).length
-    return parseFloat(((correctes / answers.length) * 100).toFixed(1))
-  }, [answers])
+    console.log('🧮 Calcul du ratio (useMemo) — exécuté une seule fois.');
+    if (!answers || answers.length === 0) return 0;
+    const correctes = answers.filter(a => a.isCorrect).length;
+    return parseFloat(((correctes / answers.length) * 100).toFixed(1));
+  }, [answers]);
 
   const handleRejouer = () => {
-    navigate('/quiz')
-  }
+    navigate('/quiz');
+  };
 
   const handleAccueil = () => {
-    setPseudo(null)
-    navigate('/')
-  }
+    logout();        // Supprime le token et vide le contexte utilisateur
+    navigate('/');
+  };
 
   const scoreClass =
     ratio >= 80 ? 'score-excellent' :
     ratio >= 60 ? 'score-bien' :
     ratio >= 40 ? 'score-moyen' :
-    'score-faible'
+    'score-faible';
 
   const scoreEmoji =
     ratio >= 80 ? '🏆' :
     ratio >= 60 ? '👍' :
     ratio >= 40 ? '📚' :
-    '💪'
+    '💪';
 
   return (
     <div className={`resultats-page ${darkMode ? 'dark' : ''}`}>
@@ -114,7 +114,7 @@ function ResultatsPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default ResultatsPage
+export default ResultatsPage;

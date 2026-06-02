@@ -1,46 +1,43 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react';
 
-export function useFetch(url) {
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+export function useFetch(url, options = {}) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!url) {
-      setLoading(false)
-      return
-    }
-
-    const abortController = new AbortController()
-    setLoading(true)
-    setData(null)
-    setError(null)
-
     const fetchData = async () => {
+      setLoading(true);
+      setError(null);
       try {
-        const response = await fetch(url, { signal: abortController.signal })
+        const token = localStorage.getItem('token');
+        const headers = {
+          'Content-Type': 'application/json',
+          ...options.headers,
+        };
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
 
+        const response = await fetch(url, { ...options, headers });
         if (!response.ok) {
-          throw new Error(`Erreur serveur : ${response.status} ${response.statusText}`)
+          if (response.status === 401) {
+            localStorage.removeItem('token');
+            window.location.href = '/';
+          }
+          throw new Error(`Erreur ${response.status}`);
         }
-
-        const json = await response.json()
-        setData(json)
+        const json = await response.json();
+        setData(json);
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError(err.message)
-        }
+        setError(err.message);
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
-    fetchData()
+    fetchData();
+  }, [url, options.method, options.body]);
 
-    return () => {
-      abortController.abort()
-    }
-  }, [url])
-
-  return { data, loading, error }
+  return { data, loading, error };
 }

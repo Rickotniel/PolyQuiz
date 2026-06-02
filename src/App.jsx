@@ -3,6 +3,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 import AccueilPage from './pages/AccueilPage'
 import QuizEngine from './pages/QuizEngine'
 import ResultatsPage from './pages/ResultatsPage'
+import LeaderboardPage from './pages/LeaderboardPage';
+
 
 function App() {
   return (
@@ -24,6 +26,13 @@ function App() {
               <ResultatsPage />
             </ProtectedRoute>
           }
+        />
+        
+        <Route 
+          path="/leaderboard" 
+          element={<LeaderboardPage />
+
+          } 
         />
         <Route
           path="*"
